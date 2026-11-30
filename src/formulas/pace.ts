@@ -4,6 +4,31 @@ import { getLocale, type LocaleInput } from '../i18n/index.js';
 
 export const KM_PER_MILE = 1.609344;
 
+/** Constant-speed finish estimates at the console's neighboring tenth-unit settings. */
+export function calculateTreadmillSettings(
+  distanceMeters: number,
+  targetSeconds: number,
+  unit: 'mph' | 'km/h'
+): { settings: { speed: number; finishSeconds: number }[] } | null {
+  const distanceKm = distanceMeters / 1000;
+  const pace = calculatePace(distanceKm, targetSeconds);
+  if (pace === null || (unit !== 'mph' && unit !== 'km/h')) return null;
+
+  const kmPerUnit = unit === 'mph' ? KM_PER_MILE : 1;
+  const tenths = 36000 / (pace * kmPerUnit);
+  const nearest = Math.round(tenths);
+  // An exact console step may be one floating-point rounding error from an integer.
+  const steps = Math.abs(tenths - nearest) <= 4 * Number.EPSILON * tenths
+    ? [nearest]
+    : [Math.floor(tenths), Math.ceil(tenths)];
+  return {
+    settings: steps.map(step => ({
+      speed: step / 10,
+      finishSeconds: Math.round(distanceKm * 36000 / (step * kmPerUnit)),
+    })),
+  };
+}
+
 export interface PaceConversionParams {
   paceSeconds?: number;
   paceUnit?: PaceUnit;

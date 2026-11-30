@@ -17,6 +17,7 @@ Experience these algorithms live in action on the web:
 - **[Age-Grading Calculator](https://apexrun.fit/tools/age-grading-calculator/)**
 - **[Running Efficiency Calculator](https://apexrun.fit/tools/running-efficiency-calculator/)**
 - **[Pace & Split Calculator](https://apexrun.fit/tools/pace-calculator/)**
+- **[Treadmill Goal Speed](https://apexrun.fit/tools/treadmill-goal-speed/)** — `calculateTreadmillSettings(distanceMeters, targetSeconds, unit)` returns finish times at the adjacent 0.1 mph or km/h console settings, or one setting for an exact match. Assumes constant belt speed.
 - **[Running Track File Converter](https://apexrun.fit/tools/running-file-converter/)**
 - **[GPX & FIT Track Comparator](https://apexrun.fit/tools/gpx-fit-comparator/)**
 - **[GPS Difference Analyzer](https://apexrun.fit/tools/gps-drift-analyzer/)**

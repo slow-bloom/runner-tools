@@ -3,9 +3,33 @@ import {
   calculateDistance,
   calculatePace,
   calculateTime,
+  calculateTreadmillSettings,
   convertPace,
   solvePace,
 } from './pace.js';
+
+describe('treadmill console settings', () => {
+  it('distinguishes a rounded setting that misses the goal from one that beats it', () => {
+    expect(calculateTreadmillSettings(5000, 1800, 'mph')?.settings).toEqual([
+      { speed: 6.2, finishSeconds: 1804 },
+      { speed: 6.3, finishSeconds: 1775 },
+    ]);
+  });
+
+  it('returns a single setting when the goal is exactly selectable', () => {
+    expect(calculateTreadmillSettings(5000, 1800, 'km/h')?.settings).toEqual([
+      { speed: 10, finishSeconds: 1800 },
+    ]);
+    expect(calculateTreadmillSettings(1609.344 * 7.1, 3600, 'mph')?.settings).toEqual([
+      { speed: 7.1, finishSeconds: 3600 },
+    ]);
+  });
+
+  it('rejects invalid goals instead of returning meaningless settings', () => {
+    expect(calculateTreadmillSettings(NaN, 1800, 'mph')).toBeNull();
+    expect(calculateTreadmillSettings(5000, 0, 'km/h')).toBeNull();
+  });
+});
 
 describe('Pace Pure Formulas', () => {
   it('calculates pace accurately', () => {

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `calculateTreadmillSettings` for constant-speed finish times at the console settings bracketing a race goal in mph or km/h.
 - Zero-runtime-dependency FIT activity decoding and encoding, including CRC validation, compressed timestamps, endian-aware fields, running dynamics and typed native/developer metadata.
 - `parseActivityFile`, `processActivities` and `serializeActivity` as a common file-converter interface.
 - A standalone `runner-tools.worker.js` and `createFileConverterClient` for local asynchronous parsing, editing and downloads, with explicit worker failures and request correlation.
