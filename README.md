@@ -23,6 +23,7 @@ Experience these algorithms live in action on the web:
 - **[GPS Difference Analyzer](https://apexrun.fit/tools/gps-drift-analyzer/)**
 - **[Cadence Metronome & Audio Generator](https://apexrun.fit/tools/cadence-metronome-generator/)**
 - **[Race Week Planner](https://apexrun.fit/tools/race-week-planner/)**
+- **[Race Pace Band Generator](https://apexrun.fit/tools/race-pace-band-generator/)** — `createRacePaceBand({ distanceMeters, targetSeconds, unit, checkpointInterval, strategy })` creates cumulative checkpoints for 5K, 10K, half-marathon (21097.5 m), or marathon (42195 m). Units are `km` (default) or `mi`; intervals are 1 (default) or 5 units. `even` (default) uses constant pace; `negative` allocates 51% of the time to the first half and 49% to the second. Whole-second cumulative targets are rounded independently, segment times are their differences, and the finish always equals the goal. Invalid inputs return `null`; goals must be positive whole seconds and yield 60–3600 seconds/km. The printable band is a website feature, not a PDF API.
 - **[Runner Strength Timer](https://apexrun.fit/tools/runner-strength-timer/)**
 - **[Weekly Mileage Ramp-Up Calculator](https://apexrun.fit/tools/weekly-mileage-calculator/)**
 
