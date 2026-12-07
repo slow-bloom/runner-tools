@@ -4,9 +4,59 @@ import {
   calculatePace,
   calculateTime,
   calculateTreadmillSettings,
+  calculateTrackSplits,
   convertPace,
   solvePace,
 } from './pace.js';
+import { formatTrackTime } from '../utils/format.js';
+
+describe('Track split targets', () => {
+  it('includes the final partial lap for 1000 meters in four minutes', () => {
+    expect(calculateTrackSplits(1000, 240, 400)).toEqual({
+      splitSeconds: 96,
+      fullSplits: 2,
+      remainderMeters: 200,
+      splits: [
+        { distanceMeters: 400, segmentMeters: 400, elapsedSeconds: 96, segmentSeconds: 96, finish: false },
+        { distanceMeters: 800, segmentMeters: 400, elapsedSeconds: 192, segmentSeconds: 96, finish: false },
+        { distanceMeters: 1000, segmentMeters: 200, elapsedSeconds: 240, segmentSeconds: 48, finish: true },
+      ],
+    });
+  });
+
+  it('does not duplicate an exact finish or require multiple laps', () => {
+    expect(calculateTrackSplits(1600, 360, 400)?.splits).toHaveLength(4);
+    expect(calculateTrackSplits(200, 30, 200)?.splits).toEqual([
+      { distanceMeters: 200, segmentMeters: 200, elapsedSeconds: 30, segmentSeconds: 30, finish: true },
+    ]);
+  });
+
+  it('preserves hundredths and avoids cumulative rounding drift', () => {
+    const result = calculateTrackSplits(1500, 245.75, 400)!;
+    expect(formatTrackTime(result.splitSeconds)).toBe('1:05.53');
+    expect(result.splits.map(split => formatTrackTime(split.elapsedSeconds))).toEqual([
+      '1:05.53', '2:11.07', '3:16.60', '4:05.75',
+    ]);
+    expect(result.splits.at(-1)?.segmentSeconds).toBe(49.15);
+    expect(result.splits.reduce((total, split) => total + Math.round(split.segmentSeconds * 100), 0)).toBe(24575);
+  });
+
+  it('handles stopwatch rollover without showing 60 seconds', () => {
+    expect(formatTrackTime(59.999)).toBe('1:00');
+    expect(formatTrackTime(96)).toBe('1:36');
+    expect(formatTrackTime(90.5)).toBe('1:30.50');
+    expect(formatTrackTime(NaN)).toBe('—');
+  });
+
+  it.each([
+    [0, 240, 400], [99, 30, 50], [10001, 3000, 400], [1000.5, 240, 400],
+    [1000, 0, 400], [1000, NaN, 400], [1000, Infinity, 400], [1000, 240.001, 400],
+    [1000, 10, 400], [1000, 3601, 400], [1000, 240, 0], [1000, 240, 49],
+    [1000, 240, 1200], [1000, 240, 400.5], [NaN, 240, 400], [1000, 240, Infinity],
+  ])('rejects invalid distance, time or split: %j', (distance, time, split) => {
+    expect(calculateTrackSplits(distance, time, split)).toBeNull();
+  });
+});
 
 describe('treadmill console settings', () => {
   it('distinguishes a rounded setting that misses the goal from one that beats it', () => {

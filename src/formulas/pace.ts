@@ -4,6 +4,63 @@ import { getLocale, type LocaleInput } from '../i18n/index.js';
 
 export const KM_PER_MILE = 1.609344;
 
+export interface TrackSplitTarget {
+  distanceMeters: number;
+  segmentMeters: number;
+  elapsedSeconds: number;
+  segmentSeconds: number;
+  finish: boolean;
+}
+
+export interface TrackSplitResult {
+  splitSeconds: number;
+  fullSplits: number;
+  remainderMeters: number;
+  splits: TrackSplitTarget[];
+}
+
+/** Constant-pace targets with independently rounded cumulative centiseconds. */
+export function calculateTrackSplits(
+  distanceMeters: number,
+  targetSeconds: number,
+  splitMeters: number
+): TrackSplitResult | null {
+  const targetCentiseconds = Math.round(targetSeconds * 100);
+  if (
+    !Number.isInteger(distanceMeters) || distanceMeters < 100 || distanceMeters > 10000 ||
+    !Number.isInteger(splitMeters) || splitMeters < 50 || splitMeters > distanceMeters ||
+    !Number.isFinite(targetSeconds) || targetSeconds <= 0 ||
+    Math.abs(targetSeconds * 100 - targetCentiseconds) > 4 * Number.EPSILON * targetCentiseconds ||
+    calculatePace(distanceMeters / 1000, targetSeconds) === null
+  ) return null;
+
+  const splits: TrackSplitTarget[] = [];
+  let previousMeters = 0;
+  let previousCentiseconds = 0;
+  for (let checkpoint = splitMeters; ; checkpoint += splitMeters) {
+    const meters = Math.min(checkpoint, distanceMeters);
+    const finish = meters === distanceMeters;
+    const centiseconds = finish ? targetCentiseconds
+      : Math.round(targetCentiseconds * meters / distanceMeters);
+    splits.push({
+      distanceMeters: meters,
+      segmentMeters: meters - previousMeters,
+      elapsedSeconds: centiseconds / 100,
+      segmentSeconds: (centiseconds - previousCentiseconds) / 100,
+      finish,
+    });
+    if (finish) break;
+    previousMeters = meters;
+    previousCentiseconds = centiseconds;
+  }
+  return {
+    splitSeconds: targetSeconds * splitMeters / distanceMeters,
+    fullSplits: Math.floor(distanceMeters / splitMeters),
+    remainderMeters: distanceMeters % splitMeters,
+    splits,
+  };
+}
+
 /** Constant-speed finish estimates at the console's neighboring tenth-unit settings. */
 export function calculateTreadmillSettings(
   distanceMeters: number,

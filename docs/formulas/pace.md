@@ -90,6 +90,35 @@ function calculateTime(distance: number, paceSeconds: number): number | null;
 function calculateDistance(timeSeconds: number, paceSeconds: number): number | null;
 ```
 
+### Track Splits
+
+```typescript
+function calculateTrackSplits(
+  distanceMeters: number,
+  targetSeconds: number,
+  splitMeters: number
+): TrackSplitResult | null;
+```
+
+Distances are whole meters: total distance 100–10,000 m, split distance 50 m
+through the total distance. Goals must be positive, have at most two decimal
+places, and yield a pace of 60–3600 seconds/km. Unsupported inputs return `null`.
+
+The result contains `splitSeconds` (unrounded time for a full split),
+`fullSplits`, `remainderMeters`, and `splits`. Each split contains
+`distanceMeters`, `segmentMeters`, `elapsedSeconds`, `segmentSeconds`, and
+`finish`. Cumulative times are independently rounded to hundredths; segment
+times are differences between those rounded targets. The finish matches the
+goal, including any partial lap. No recovery periods or pace changes are modeled.
+
+For example, `calculateTrackSplits(1000, 240, 400)` returns two full 400 m
+splits of 96 seconds and a final 200 m segment of 48 seconds. The elapsed
+targets are 96, 192, and 240 seconds.
+
+`formatTrackTime(seconds)` formats these targets as stopwatch times such as
+`1:36` or `1:05.53`, including hundredths only when nonzero. It leaves the
+existing whole-second `formatTime` behavior unchanged.
+
 ---
 
 ## Operating Boundaries & Non-Clamping Contract

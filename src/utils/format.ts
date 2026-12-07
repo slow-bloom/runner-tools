@@ -14,6 +14,16 @@ export function formatTime(totalSecs: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
+/** Track stopwatch time, retaining hundredths only when needed. */
+export function formatTrackTime(totalSecs: number): string {
+  if (!Number.isFinite(totalSecs) || totalSecs < 0) return '—';
+  const centiseconds = Math.round(totalSecs * 100);
+  const minutes = Math.floor(centiseconds / 6000);
+  const seconds = Math.floor(centiseconds % 6000 / 100);
+  const fraction = centiseconds % 100;
+  return `${minutes}:${String(seconds).padStart(2, '0')}${fraction ? `.${String(fraction).padStart(2, '0')}` : ''}`;
+}
+
 /**
  * Format pace seconds into standard running pace string (e.g. 4'30")
  * @param secsPerUnit Seconds per km or per mile
