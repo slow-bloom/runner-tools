@@ -60,7 +60,7 @@ yarn add @slow-bloom/runner-tools
 Or directly via CDN in HTML:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@slow-bloom/runner-tools@0.2.0/dist/runner-tools.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@slow-bloom/runner-tools@0.3.0/dist/runner-tools.global.js"></script>
 <script>
   const result = RunnerTools.calculateVDOT({ distanceMeters: 5000, timeSeconds: 1200 });
   if (result) {

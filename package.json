@@ -1,6 +1,6 @@
 {
   "name": "@slow-bloom/runner-tools",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Pure client-side exercise science algorithms, running pace formulas, and track utilities.",
   "type": "module",
   "main": "./dist/index.cjs",

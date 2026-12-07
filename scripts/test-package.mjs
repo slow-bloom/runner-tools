@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const expectedVersion = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 const temporaryDirectory = mkdtempSync(join(tmpdir(), 'runner-tools-package-'));
 
 function run(command, args, cwd = root) {
@@ -29,27 +30,37 @@ try {
   writeFileSync(
     join(temporaryDirectory, 'consumer.mjs'),
     `import assert from 'node:assert/strict';
-import { solvePace } from '@slow-bloom/runner-tools';
+import { solvePace, calculateTrackSplits, createRacePaceBand, formatTrackTime } from '@slow-bloom/runner-tools';
+assert.equal(formatTrackTime(calculateTrackSplits(1000, 240, 400)?.splitSeconds), '1:36');
+assert.equal(createRacePaceBand({ distanceMeters: 42195, targetSeconds: 14400 })?.splits.at(-1)?.elapsedSeconds, 14400);
 assert.equal(solvePace({ distance: 10, timeSeconds: 2700, unit: 'km' })?.paceFormatted, "4'30\\"");
 `,
   );
   writeFileSync(
     join(temporaryDirectory, 'consumer.cjs'),
     `const assert = require('node:assert/strict');
-const { solvePace } = require('@slow-bloom/runner-tools');
+const { solvePace, calculateTrackSplits, createRacePaceBand, formatTrackTime } = require('@slow-bloom/runner-tools');
+assert.equal(formatTrackTime(calculateTrackSplits(1000, 240, 400)?.splitSeconds), '1:36');
+assert.equal(createRacePaceBand({ distanceMeters: 42195, targetSeconds: 14400 })?.splits.at(-1)?.elapsedSeconds, 14400);
 assert.equal(solvePace({ distance: 10, timeSeconds: 2700, unit: 'km' })?.paceFormatted, "4'30\\"");
 `,
   );
   writeFileSync(
     join(temporaryDirectory, 'consumer.ts'),
-    `import { solvePace, type PaceSolverResult } from '@slow-bloom/runner-tools';
+    `import { solvePace, calculateTrackSplits, createRacePaceBand, type PaceSolverResult, type TrackSplitResult, type RacePaceBandResult } from '@slow-bloom/runner-tools';
+const track: TrackSplitResult | null = calculateTrackSplits(1000, 240, 400);
+const band: RacePaceBandResult | null = createRacePaceBand({ distanceMeters: 42195, targetSeconds: 14400 });
+void track; void band;
 const result: PaceSolverResult | null = solvePace({ distance: 10, timeSeconds: 2700, unit: 'km' });
 void result;
 `,
   );
   writeFileSync(
     join(temporaryDirectory, 'consumer.cts'),
-    `import { solvePace, type PaceSolverResult } from '@slow-bloom/runner-tools';
+    `import { solvePace, calculateTrackSplits, createRacePaceBand, type PaceSolverResult, type TrackSplitResult, type RacePaceBandResult } from '@slow-bloom/runner-tools';
+const track: TrackSplitResult | null = calculateTrackSplits(1000, 240, 400);
+const band: RacePaceBandResult | null = createRacePaceBand({ distanceMeters: 42195, targetSeconds: 14400 });
+void track; void band;
 const result: PaceSolverResult | null = solvePace({ distance: 10, timeSeconds: 2700, unit: 'km' });
 void result;
 `,
@@ -82,8 +93,8 @@ void result;
       'utf8',
     ),
   );
-  if (installedPackage.version !== '0.2.0') {
-    throw new Error(`Expected package version 0.2.0, received ${installedPackage.version}`);
+  if (installedPackage.version !== expectedVersion) {
+    throw new Error(`Expected package version ${expectedVersion}, received ${installedPackage.version}`);
   }
 
   console.log('Packed package passed ESM, CommonJS, and TypeScript consumer checks.');
